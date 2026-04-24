@@ -1,0 +1,32 @@
+# 静态分析配置：覆盖 Flutter 官方推荐规则 + 追加防泄漏专用规则
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-raw-types: true
+  errors:
+    # 把下面这几条"容易导致泄漏"的告警提升为 error，阻止提交
+    close_sinks: error                 # StreamController 未关闭
+    cancel_subscriptions: error        # StreamSubscription 未取消
+    unawaited_futures: warning         # 未 await 的 Future（可能丢失异常）
+
+linter:
+  rules:
+    # === 🔴 防内存泄漏关键规则 ===
+    close_sinks: true                  # 检测 StreamController/Sink 未关闭
+    cancel_subscriptions: true         # 检测 StreamSubscription 未取消
+    use_build_context_synchronously: true   # async gap 之后使用 context 必须有 mounted 检查
+
+    # === 🟡 代码质量 ===
+    avoid_print: false                 # Demo 里允许 print
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_locals: true
+    prefer_final_fields: true
+    sort_child_properties_last: true
+
+    # === 🟢 异步相关 ===
+    avoid_void_async: true             # 避免 void async，推荐 Future<void>
+    # discarded_futures: true          # 太严格，Navigator.push 之类 fire-and-forget 场景会误报
+    prefer_foreach: true
